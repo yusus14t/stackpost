@@ -19,8 +19,6 @@ return [
         'bootstrap/cache',
         'storage',
     ],
-    'purchase_code_required' => true,
-    'purchase_verify_url' => 'https://stackposts.com/api/marketplace/install',
     'final_session_driver' => env('INSTALLER_FINAL_SESSION_DRIVER', 'database'),
     'final_cache_store' => env('INSTALLER_FINAL_CACHE_STORE', 'database'),
     'final_queue_connection' => env('INSTALLER_FINAL_QUEUE_CONNECTION', 'database'),

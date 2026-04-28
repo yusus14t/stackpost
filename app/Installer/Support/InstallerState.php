@@ -6,15 +6,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
-use Modules\AdminMarketplace\Services\ShopProductCatalogService;
 use Throwable;
 
 class InstallerState
 {
-    public function __construct(
-        protected ShopProductCatalogService $shopCatalog,
-    ) {}
-
     public function isInstalled(): bool
     {
         if (filter_var(env('APP_INSTALLED', false), FILTER_VALIDATE_BOOL)) {
@@ -39,7 +34,6 @@ class InstallerState
         $requiredPhpVersion = (string) config('installer.required_php_version', '8.3.0');
         $requiredExtensions = (array) config('installer.required_extensions', []);
         $writablePaths = (array) config('installer.writable_paths', []);
-        $purchaseRequired = (bool) config('installer.purchase_code_required', true);
 
         $checks = [
             [
@@ -78,34 +72,12 @@ class InstallerState
             ];
         }
 
-        if ($purchaseRequired) {
-            $checks[] = [
-                'label' => 'Purchase verification service',
-                'ok' => filled($this->purchaseVerificationEndpoint()),
-                'current' => $this->purchaseVerificationEndpoint() ?: 'Not configured',
-                'expected' => 'Configured endpoint',
-            ];
-        }
-
         return $checks;
     }
 
     public function allRequirementsPass(): bool
     {
         return collect($this->requirements())->every(fn (array $check) => (bool) ($check['ok'] ?? false));
-    }
-
-    public function purchaseVerificationEndpoint(): ?string
-    {
-        $configured = trim((string) config('installer.purchase_verify_url', ''));
-
-        if ($configured !== '') {
-            return $configured;
-        }
-
-        $base = $this->shopCatalog->marketplaceApiBase();
-
-        return $base ? rtrim($base, '/').'/install' : null;
     }
 
     public function isInstallerRequest(Request $request): bool

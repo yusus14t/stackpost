@@ -9,6 +9,7 @@ use Modules\AdminLanguages\Support\LocaleManager;
 use Modules\AdminThemes\Support\Theme;
 use Modules\AdminThemes\Support\ThemeManager;
 use Modules\AdminThemes\Support\ThemeSettings;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 if (! function_exists('theme_manager')) {
     function theme_manager(): ThemeManager
@@ -39,27 +40,63 @@ if (! function_exists('theme_asset')) {
     function theme_asset(string $path = '', ?string $area = null): string
     {
         $theme = current_theme($area);
-        $relative = trim("resources/themes/{$theme->area}/{$theme->name}/".ltrim($path, '/'), '/');
 
-        return asset($relative);
+        return route('theme-assets.theme', [
+            'area' => $theme->area,
+            'theme' => $theme->name,
+            'path' => ltrim($path, '/'),
+        ]);
     }
 }
 
 if (! function_exists('theme_asset_for')) {
     function theme_asset_for(Theme $theme, string $path = ''): string
     {
-        $relative = trim("resources/themes/{$theme->area}/{$theme->name}/".ltrim($path, '/'), '/');
-
-        return asset($relative);
+        return route('theme-assets.theme', [
+            'area' => $theme->area,
+            'theme' => $theme->name,
+            'path' => ltrim($path, '/'),
+        ]);
     }
 }
 
 if (! function_exists('theme_shared_asset')) {
     function theme_shared_asset(string $path = ''): string
     {
-        $relative = trim('resources/themes/shared/'.ltrim($path, '/'), '/');
+        return route('theme-assets.shared', [
+            'path' => ltrim($path, '/'),
+        ]);
+    }
+}
 
-        return asset($relative);
+if (! function_exists('theme_asset_absolute_path')) {
+    function theme_asset_absolute_path(string $path = '', ?string $area = null): string
+    {
+        $theme = current_theme($area);
+        $relative = ltrim(str_replace('\\', '/', $path), '/');
+        $absolute = realpath($theme->path.DIRECTORY_SEPARATOR.$relative);
+        $themeRoot = realpath($theme->path);
+
+        if (! $absolute || ! $themeRoot || ! str_starts_with($absolute, $themeRoot)) {
+            throw new NotFoundHttpException();
+        }
+
+        return $absolute;
+    }
+}
+
+if (! function_exists('theme_shared_asset_absolute_path')) {
+    function theme_shared_asset_absolute_path(string $path = ''): string
+    {
+        $sharedRoot = realpath(resource_path('themes/shared'));
+        $relative = ltrim(str_replace('\\', '/', $path), '/');
+        $absolute = realpath(resource_path('themes/shared'.DIRECTORY_SEPARATOR.$relative));
+
+        if (! $absolute || ! $sharedRoot || ! str_starts_with($absolute, $sharedRoot)) {
+            throw new NotFoundHttpException();
+        }
+
+        return $absolute;
     }
 }
 

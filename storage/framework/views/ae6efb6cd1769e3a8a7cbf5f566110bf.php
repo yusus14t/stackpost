@@ -1,0 +1,2 @@
+<div <?php echo e($attributes->merge(['style' => 'background-color: color-mix(in srgb, var(--theme-border-color) 78%, transparent 22%);'])->class('mx-1.5 my-1.5 h-px')); ?>></div>
+<?php /**PATH C:\Users\yusuf\OneDrive\Documents\stack\resources\themes/app/default/resources/views/components/ui/dropdown-menu-divider.blade.php ENDPATH**/ ?>

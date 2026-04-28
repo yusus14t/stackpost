@@ -77,10 +77,7 @@ class InstallerController extends Controller
 
     protected function rules(Request $request): array
     {
-        $purchaseRequired = (bool) config('installer.purchase_code_required', true);
-
         return [
-            'purchase_code' => [$purchaseRequired ? 'required' : 'nullable', 'string', 'max:255'],
             'website_title' => ['required', 'string', 'max:255'],
             'website_description' => ['nullable', 'string', 'max:500'],
             'website_keywords' => ['nullable', 'string', 'max:500'],
@@ -112,7 +109,6 @@ class InstallerController extends Controller
             'canProceed' => $canProceed,
             'currentStep' => $currentStep,
             'timezoneOptions' => timezone_select_options(),
-            'purchaseRequired' => (bool) config('installer.purchase_code_required', true),
             'validationErrors' => $errors ?? new MessageBag(),
             'formData' => $formData,
         ];
